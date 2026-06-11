@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHINGU(친구) - 채팅</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            align-items: flex-start;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            color: var(--text-main);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .back-btn {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 24px;
+            margin-right: 15px;
+            cursor: pointer;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+
+        .chat-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-name {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .safe-badge {
+            font-size: 11px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #27ae60;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            backdrop-filter: blur(5px);
+        }
+
+        .icon-btn:hover {
+            background: white;
+            transform: scale(1.05);
+        }
+
+        .match-reasons {
+            padding: 10px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            z-index: 9;
+        }
+
+        .reason-badge {
+            background: var(--bg-1);
+            color: var(--primary-dark);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 75%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .wrapper-left {
+            align-self: flex-start;
+        }
+
+        .wrapper-right {
+            align-self: flex-end;
+            align-items: flex-end;
+        }
+
+        .message {
+            padding: 12px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .msg-left {
+            background: #fff;
+            border: 1px solid #eee;
+            border-bottom-left-radius: 5px;
+            color: #333;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .msg-right {
+            background: var(--primary-color);
+            color: white;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 2px 5px rgba(255,107,107,0.2);
+        }
+
+        .chat-input-area {
+            padding: 15px 20px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .send-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 10px rgba(255,107,107,0.3);
+        }
+
+        .typing-indicator {
+            align-self: flex-start;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            padding: 10px 15px;
+            display: none;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: #ccc;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .dot:nth-child(1) { animation-delay: -0.32s; }
+        .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="chat-container fade-in">
+        <div class="chat-header">
+            <a href="dashboard.html" class="back-btn">←</a>
+            <div class="chat-avatar" id="chatAvatar">🤝</div>
+            <div class="chat-info">
+                <div class="chat-name"><span id="chatName">Friend</span> <span class="safe-badge">🛡️ 인증됨</span></div>
+            </div>
+            <div class="chat-actions">
+                <button class="icon-btn" title="만남 완료 및 리뷰 남기기" onclick="openReviewModal()" style="color:#F39C12;">⭐</button>
+                <button class="icon-btn" title="위치 공유">📍</button>
+                <button class="icon-btn" title="일정 잡기">📅</button>
+                <button class="icon-btn" title="실시간 번역">A/文</button>
+            </div>
+        </div>
+
+        <div class="match-reasons">
+            <span class="reason-badge">✨ K-POP 공통 관심사</span>
+            <span class="reason-badge">🗣️ 같은 언어 사용</span>
+            <span class="reason-badge">📍 홍대 관심</span>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+            <!-- Messages -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chatInput" data-i18n-placeholder="chat_placeholder" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <!-- Hidden Lang Select for loading script.js logic -->
+    <div style="display:none">
+        <select id="lang-select"></select>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:2000; align-items:center; justify-content:center; animation: fadeIn 0.3s ease;">
+        <div style="background:#fff; border-radius:20px; padding:30px; width:90%; max-width:400px; text-align:center;">
+            <h2 style="margin:0 0 10px 0; color:var(--primary-dark);">만남 완료 & 리뷰 쓰기 ✍️</h2>
+            <p style="color:#666; font-size:13px; line-height:1.5; margin-bottom:20px;">
+                즐거운 시간 보내셨나요? 리뷰를 남겨주시면 유학생 친구에게 <strong>감사 리워드</strong>가 전달됩니다.
+            </p>
+            <div style="font-size:35px; margin-bottom:20px; color:#ddd; cursor:pointer;" id="starRating">
+                <span onclick="setRating(1)">★</span><span onclick="setRating(2)">★</span><span onclick="setRating(3)">★</span><span onclick="setRating(4)">★</span><span onclick="setRating(5)">★</span>
+            </div>
+            <textarea id="reviewText" placeholder="유학생 친구와의 만남은 어땠나요? 리뷰를 남겨주세요." style="width:100%; height:80px; border:1px solid #ddd; border-radius:10px; padding:10px; resize:none; margin-bottom:15px; box-sizing:border-box; font-family:inherit;"></textarea>
+            <div style="display:flex; gap:10px;">
+                <button onclick="submitReview()" style="flex:2; background:var(--primary-color); color:white; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:14px;">리뷰 남기기</button>
+                <button onclick="document.getElementById('reviewModal').style.display='none'" style="flex:1; background:#eee; color:#666; border:none; padding:12px; border-radius:10px; font-weight:bold; cursor:pointer; font-size:14px;">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let matchName = 'Friend';
+        let currentLang = localStorage.getItem('chingu_lang') || 'ko';
+        let lastBotCategory = 'greeting';
+
+        const aiResponses = {
+            ko: {
+                greeting: ["안녕하세요! 매칭된 {name}입니다. 만나서 반가워요! 👋", "반갑습니다! {name}라고 합니다 😊", "안녕하세요~ 프로필 보고 연락드려요!"],
+                howareyou: ["네 안녕하세요! 오늘 기분 어떠세요?", "안녕하세요! 혹시 지금 한국 여행 중이신가요?", "반가워요! 식사는 하셨나요?"],
+                yes: ["아하 그렇군요! ㅎㅎ 한국에서 제일 가보고 싶은 곳이 어디예요?", "오! 좋아요! 혹시 특별히 좋아하는 음식 있으세요?", "그렇군요! 저는 오늘 시간 여유로운데 어떠세요?"],
+                location: ["음... 홍대나 성수동 쪽 어떠신가요? 핫플이 많아요!", "경복궁에서 한복 대여하고 사진 찍는 건 어때요? 📸", "명동이나 동대문 쇼핑 어떠세요? 제가 잘 알아요!"],
+                hongdae: ["홍대요?! 완전 좋죠! 힙한 카페랑 맛집 진짜 많이 알아요 😆 언제 갈까요?", "오 홍대! 저 거기 자주 가요 ㅋㅋ 삼겹살 맛집도 아는데 갈래요?", "홍대 완전 콜입니다! 구경할 곳도 많아요 🛍️"],
+                food: ["오! 저는 삼겹살이나 치맥 좋아하는데, 원하시는 메뉴 있으세요?", "길거리 음식 어때요? 떡볶이랑 튀김 진짜 맛있어요 😋", "매운 거 잘 드세요? 아니면 맵지 않은 불고기나 비빔밥 추천해드릴게요!"],
+                meat: ["삼겹살집이요?! 🥩 진짜 찐맛집 아는 곳 있어요! 거기서 소맥 한 잔 어떠세요? ㅋㅋ", "오 삼겹살 너무 좋죠! 제가 고기 맛있게 구워드릴게요 😎", "돼지고기 콜! 유명한 식당이 홍대에 많아요."],
+                cafe: ["좋아요! 예쁜 디저트 카페 아는 곳 있어요 🍰 가실래요?", "성수동에 요즘 엄청 핫한 팝업스토어랑 카페 있는데 어떠세요?", "조용한 한옥 카페도 좋은데, 어떤 스타일 좋아하세요?"],
+                time: ["저는 이번 주말이나 다음 주 평일 오후 다 괜찮습니다!", "내일 오후 3시쯤 어떠신가요?", "원하시는 날짜 편하게 말씀해주세요! 일정 맞춰볼게요."],
+                good: ["완벽하네요! 😆 기대됩니다!!", "좋아요! 그럼 그렇게 정해요 👍", "오 예스! 완전 재밌을 것 같아요 ㅎㅎ", "가자 고고!! 🚀", "콜콜! 완전 좋아요 ㅋㅋ"],
+                kpop: ["저도 K-Pop 완전 좋아해요! 어떤 그룹 좋아하세요?", "오! 저번에 그 아이돌 콘서트도 다녀왔었어요 ㅋㅋ 최애가 누구세요?", "케이팝 댄스 커버 같은 거 관심 있으세요?"],
+                react_laugh: ["ㅋㅋㅋㅋ 아 완전 빵터졌어요", "ㅎㅎㅎ 너무 재밌으시네요!", "ㅋㅋㅋㅋ 그니까요!"],
+                react_wow: ["헐 대박!! 진짜요? 😲", "와... 대박이네요 ㅋㅋㅋ", "우와!! 엄청 신기해요 ✨"],
+                default: [
+                    "아하, 그렇군요! 더 이야기해주세요 ㅎㅎ",
+                    "오, 흥미롭네요! 자세히 몰랐어요 😲",
+                    "맞아요, 저도 그렇게 생각해요!",
+                    "혹시 한국에 오신 지는 얼마나 되셨어요?",
+                    "진짜요? ㅋㅋㅋ 완전 재밌네요",
+                    "그렇군요! 혹시 한국에서 제일 가보고 싶었던 곳이 어디에요?"
+                ]
+            },
+            en: {
+                greeting: ["Hello! I'm {name}, your match. Nice to meet you! 👋", "Hi there! I'm {name}. Excited to chat! 😊"],
+                howareyou: ["Hi! How are you feeling today?", "Hello! Are you enjoying your trip in Korea?", "Nice to meet you! Have you had lunch?"],
+                yes: ["Ah I see! Where do you want to visit the most in Korea?", "Oh great! Do you have any favorite Korean food?", "I see! I'm totally free today, what about you?"],
+                location: ["Hmm... How about Hongdae or Seongsu? There are many hot places!", "How about renting a Hanbok at Gyeongbokgung palace? 📸", "Would you like to go shopping in Myeongdong? I know the area well!"],
+                hongdae: ["Hongdae?! I love it! I know so many good cafes and restaurants 😆 When should we go?", "Oh Hongdae! I go there often lol Want to go get some K-BBQ?", "Hongdae is a great choice! There's so much to see 🛍️"],
+                food: ["Oh! I love Korean BBQ or Chicken. Do you have a favorite menu?", "How about street food? Tteokbokki is amazing 😋", "Can you eat spicy food? If not, I can recommend Bulgogi or Bibimbap!"],
+                meat: ["Korean BBQ?! 🥩 I know a really authentic place! How about somaek too? haha", "Oh pork belly sounds amazing! I'll grill the meat for you 😎", "Pork BBQ let's go! There are many famous restaurants in Hongdae."],
+                cafe: ["Great! I know a beautiful dessert cafe 🍰 Want to go?", "There's a really trendy popup store in Seongsu right now. Interested?", "I know a quiet Hanok cafe. What style do you prefer?"],
+                time: ["I'm free this weekend or next weekday afternoon!", "How about tomorrow at 3 PM?", "Just let me know your preferred date! I can adjust."],
+                good: ["Perfect! 😆 I'm looking forward to it!!", "Sounds great! Let's do that 👍", "Oh yes! It's going to be so much fun haha", "Let's go!! 🚀"],
+                kpop: ["I love K-Pop too! Which group is your favorite?", "Oh! I went to their concert recently lol Who's your bias?", "Are you interested in K-pop dance covers?"],
+                react_laugh: ["hahaha that's so funny!", "lol you're so fun to talk to!", "hehe exactly!"],
+                react_wow: ["Wow!! Really? 😲", "Oh my god, that's amazing lol", "Whoa!! That's so cool ✨"],
+                default: [
+                    "Oh, I see! Tell me more about it haha",
+                    "Wow, that's interesting! I didn't know that 😲",
+                    "Yeah, I completely agree with you!",
+                    "By the way, how long have you been in Korea?",
+                    "Really? hahaha that's so funny",
+                    "I see! Where did you want to visit the most in Korea?"
+                ]
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            matchName = localStorage.getItem('chingu_match_name') || 'Friend';
+            const matchAvatar = localStorage.getItem('chingu_match_avatar') || '🤝';
+
+            document.getElementById('chatName').innerText = matchName;
+            
+            const avatarEl = document.getElementById('chatAvatar');
+            if (matchAvatar.includes('.') || matchAvatar.startsWith('http') || matchAvatar.startsWith('images/')) {
+                avatarEl.innerHTML = `<img src="${matchAvatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                avatarEl.style.fontSize = 'initial';
+                avatarEl.style.background = 'transparent';
+            } else {
+                avatarEl.innerText = matchAvatar;
+                avatarEl.style.fontSize = '20px';
+                avatarEl.style.background = 'white';
+            }
+
+            // Initial automated greeting
+            setTimeout(() => {
+                const lang = aiResponses[currentLang] ? currentLang : 'en';
+                const greetings = aiResponses[lang].greeting;
+                const randomGreeting = greetings[Math.floor(Math.random() * greetings.length)];
+                appendBotMessage(randomGreeting.replace('{name}', matchName));
+            }, 800);
+        });
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            appendUserMessage(text);
+            input.value = '';
+            simulateAIResponse(text);
+        }
+
+        function simulateAIResponse(userText) {
+            const lowerText = userText.toLowerCase();
+            const typingIndicator = document.getElementById('typingIndicator');
+            const chatArea = document.getElementById('chatArea');
+            
+            chatArea.appendChild(typingIndicator);
+            typingIndicator.style.display = 'flex';
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            const lang = aiResponses[currentLang] ? currentLang : 'en';
+            let category = 'default';
+
+            if (lowerText.includes('홍대') || lowerText.includes('hongdae')) {
+                category = 'hongdae';
+            } else if (lowerText.includes('고기') || lowerText.includes('삼겹살') || lowerText.includes('meat') || lowerText.includes('pork') || lowerText.includes('bbq')) {
+                category = 'meat';
+            } else if (lowerText === '응' || lowerText === '어' || lowerText === '네' || lowerText === '맞아' || lowerText === 'yes' || lowerText === 'yeah' || lowerText === 'yep') {
+                category = 'yes';
+            } else if (lowerText.includes('가자') || lowerText.includes('콜') || lowerText.includes('좋아') || lowerText.includes('갈래') || lowerText.includes('오케이') || lowerText.includes('good') || lowerText.includes('yes') || lowerText.includes('ok') || lowerText.includes('let')) {
+                category = 'good';
+            } else if (lowerText.includes('안녕') || lowerText.includes('반가워') || lowerText.includes('hello') || lowerText.includes('hi')) {
+                category = 'howareyou';
+            } else if (lowerText.includes('어디') || lowerText.includes('장소') || lowerText.includes('가볼') || lowerText.includes('추천') || lowerText.includes('where') || lowerText.includes('place')) {
+                category = 'location';
+            } else if (lowerText.includes('맛집') || lowerText.includes('음식') || lowerText.includes('밥') || lowerText.includes('먹') || lowerText.includes('food') || lowerText.includes('eat')) {
+                category = 'food';
+            } else if (lowerText.includes('카페') || lowerText.includes('커피') || lowerText.includes('디저트') || lowerText.includes('cafe') || lowerText.includes('coffee')) {
+                category = 'cafe';
+            } else if (lowerText.includes('언제') || lowerText.includes('시간') || lowerText.includes('몇시') || lowerText.includes('when') || lowerText.includes('time')) {
+                category = 'time';
+            } else if (lowerText.includes('케이팝') || lowerText.includes('kpop') || lowerText.includes('아이돌') || lowerText.includes('노래')) {
+                category = 'kpop';
+            } else if (lowerText.includes('ㅋㅋ') || lowerText.includes('ㅎㅎ') || lowerText.includes('lol') || lowerText.includes('haha')) {
+                category = 'react_laugh';
+            } else if (lowerText.includes('헐') || lowerText.includes('대박') || lowerText.includes('와') || lowerText.includes('우와') || lowerText.includes('wow') || lowerText.includes('omg')) {
+                category = 'react_wow';
+            }
+
+            lastBotCategory = category;
+
+            const resArray = aiResponses[lang][category] || aiResponses[lang]['default'];
+            const response = resArray[Math.floor(Math.random() * resArray.length)];
+
+            setTimeout(() => {
+                typingIndicator.style.display = 'none';
+                appendBotMessage(response);
+            }, 1000 + Math.random() * 1500);
+        }
+
+        function appendUserMessage(text) {
+            const chatArea = document.getElementById('chatArea');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper wrapper-right';
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message msg-right';
+            msgDiv.innerText = text;
+            wrapper.appendChild(msgDiv);
+            chatArea.appendChild(wrapper);
+            chatArea.appendChild(document.getElementById('typingIndicator'));
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function appendBotMessage(text) {
+            const chatArea = document.getElementById('chatArea');
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper wrapper-left';
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message msg-left';
+            msgDiv.innerText = text;
+            wrapper.appendChild(msgDiv);
+            chatArea.appendChild(wrapper);
+            chatArea.appendChild(document.getElementById('typingIndicator'));
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        // Escrow Review Logic
+        let currentRating = 5;
+        function openReviewModal() {
+            const role = localStorage.getItem('chingu_user_role') || 'tourist';
+            if (role === 'student') {
+                alert("이 기능은 관광객이 유학생 친구와의 만남 후 리뷰를 남기는 기능입니다.");
+                return;
+            }
+            document.getElementById('reviewModal').style.display = 'flex';
+            setRating(5);
+        }
+
+        function setRating(stars) {
+            currentRating = stars;
+            const starSpans = document.getElementById('starRating').children;
+            for(let i=0; i<5; i++) {
+                starSpans[i].style.color = i < stars ? '#F39C12' : '#ddd';
+            }
+        }
+
+        function submitReview() {
+            const text = document.getElementById('reviewText').value;
+            if(!text) return alert('리뷰 내용을 입력해주세요.');
+            
+            alert(`리뷰 작성이 완료되었습니다! (별점: ${currentRating}점)\n유학생 친구에게 리워드가 성공적으로 전달되었습니다. 🎉`);
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHINGU(친구) - 취향 선택</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="auth-container fade-in" style="max-width: 500px;">
+        <div class="logo-section">
+            <h1 data-i18n="onboarding_title">나만의 취향 선택</h1>
+            <p data-i18n="onboarding_desc">가장 완벽한 하루 친구를 찾기 위해 관심사를 선택해주세요. (여러 개 선택 가능)</p>
+        </div>
+        
+        <form id="onboardingForm">
+            <div class="form-group">
+                <div class="tag-group" style="justify-content: center; margin-top: 20px;">
+                    <button type="button" class="tag-btn" data-tag="kfood">🥘 K-Food (맛집/로컬식당)</button>
+                    <button type="button" class="tag-btn" data-tag="cafe">☕ Cafe (예쁜 카페/디저트)</button>
+                    <button type="button" class="tag-btn" data-tag="kpop">🎤 K-Pop (아이돌/음악)</button>
+                    <button type="button" class="tag-btn" data-tag="kdrama">🎬 K-Drama (드라마 촬영지)</button>
+                    <button type="button" class="tag-btn" data-tag="shopping">🛍️ Shopping (쇼핑/패션/뷰티)</button>
+                    <button type="button" class="tag-btn" data-tag="history">🏯 History (궁궐/전통/역사)</button>
+                    <button type="button" class="tag-btn" data-tag="nature">🌳 Nature (공원/산책/등산)</button>
+                    <button type="button" class="tag-btn" data-tag="nightlife">🌃 Nightlife (클럽/펍/야경)</button>
+                    <button type="button" class="tag-btn" data-tag="art">🎨 Art & Culture (미술관/전시회)</button>
+                    <button type="button" class="tag-btn" data-tag="activity">🎢 Activity (놀이공원/스포츠)</button>
+                    <button type="button" class="tag-btn" data-tag="market">🥟 Local Market (전통시장)</button>
+                    <button type="button" class="tag-btn" data-tag="drinking">🍻 Drinking (술자리/포장마차)</button>
+                </div>
+            </div>
+            
+            <button type="submit" class="submit-btn" style="margin-top: 30px;" data-i18n="onboarding_btn">매칭 시작하기!</button>
+        </form>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="language-selector fade-in">
+        <select id="lang-select">
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="mn">🇲🇳 Монгол</option>
+        </select>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHINGU(친구) - 대시보드</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-attachment: fixed;
+        }
+        .dashboard-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px 20px 100px 20px;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Match Card Styles */
+        .match-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.15);
+            position: relative;
+            border: 2px solid var(--primary-color);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .match-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        .avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #fff, #ffe3e3);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .match-name { font-size: 24px; font-weight: 700; margin-bottom: 5px; color: #333; display: flex; align-items: center; justify-content: center; gap: 5px; }
+        .safe-badge { font-size: 12px; background: rgba(46, 204, 113, 0.2); color: #27ae60; padding: 3px 8px; border-radius: 12px; font-weight: 700; }
+        .match-rating { font-size: 14px; color: #f39c12; font-weight: bold; margin-bottom: 10px; }
+        .match-role { font-size: 14px; color: #666; margin-bottom: 20px; }
+        .match-section-title { font-size: 13px; color: #888; font-weight: 600; margin-bottom: 10px; text-align: left; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .profile-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; justify-content: center; }
+        .profile-tag { background: #fff; color: var(--text-main); padding: 5px 12px; border-radius: 15px; font-size: 12px; border: 1px solid #ddd; }
+        .profile-tag.highlight { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .action-buttons { display: flex; gap: 10px; margin-top: 15px; }
+        .chat-btn { background: var(--primary-color); color: white; border: none; padding: 15px; border-radius: 30px; flex: 2; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .skip-btn { background: #fff; color: #666; border: 2px solid #ddd; padding: 15px; border-radius: 30px; flex: 1; font-size: 16px; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .chat-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--primary-glow); }
+        .skip-btn:hover { background: #f0f0f0; border-color: #ccc; }
+
+        /* Reviews Styles */
+        .reviews-container { text-align: left; margin-bottom: 20px; max-height: 150px; overflow-y: auto; padding-right: 5px; }
+        .review-item { background: var(--input-bg); padding: 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--input-border); box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .review-header { display: flex; justify-content: space-between; margin-bottom: 5px; align-items: center; }
+        .review-author { font-weight: 700; font-size: 13px; color: var(--text-main); }
+        .review-stars { color: #f39c12; font-size: 11px; }
+        .review-text { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+        .reviews-container::-webkit-scrollbar { width: 5px; }
+        .reviews-container::-webkit-scrollbar-thumb { background: #ddd; border-radius: 5px; }
+
+        /* Chat List Styles */
+        .chat-list-item {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: 0.2s;
+        }
+        .chat-list-item:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0,0,0,0.1); }
+        .chat-list-avatar { font-size: 30px; background: #ffe3e3; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 15px; }
+        .chat-list-info { flex: 1; text-align: left; }
+        .chat-list-name { font-weight: bold; font-size: 16px; margin-bottom: 5px; color: #333; }
+        .chat-list-msg { color: #666; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+        .chat-list-time { font-size: 11px; color: #999; }
+
+        /* My Profile Card */
+        .my-profile-card { background: rgba(255, 255, 255, 0.9); border-radius: 15px; padding: 25px; text-align: left; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .profile-item { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .profile-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .profile-label { font-size: 13px; color: #888; margin-bottom: 5px; font-weight: 600; }
+        .profile-value { font-size: 16px; color: #333; font-weight: 500; }
+        .logout-btn { background: transparent; border: 1px solid var(--primary-color); color: var(--primary-dark); margin-top: 20px; width: 100%; padding: 12px; border-radius: 30px; font-weight: bold; cursor: pointer; }
+        .logout-btn:hover { background: var(--primary-color); color: white; }
+
+        /* Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 15px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            z-index: 100;
+        }
+        .nav-item {
+            text-align: center;
+            color: #aaa;
+            cursor: pointer;
+            flex: 1;
+            transition: 0.3s;
+        }
+        .nav-item.active {
+            color: var(--primary-dark);
+        }
+        .nav-icon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .nav-text {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Payment Modal */
+        .payment-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; animation: fadeIn 0.3s ease; }
+        .payment-content { background: rgba(255, 255, 255, 0.95); border-radius: 20px; padding: 30px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.5); }
+        .payment-header h2 { margin-bottom: 10px; color: var(--primary-dark); font-size: 22px; }
+        .payment-header p { color: #666; font-size: 14px; line-height: 1.4; margin-bottom: 20px; }
+        .payment-price { font-size: 36px; font-weight: 800; color: #333; margin-bottom: 20px; display: flex; align-items: baseline; justify-content: center; gap: 5px; }
+        .payment-features { text-align: left; background: #f9f9f9; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 14px; line-height: 1.6; color: #555; }
+        .payment-features ul { list-style: none; padding: 0; margin: 0; }
+        .payment-features li { margin-bottom: 8px; }
+        .payment-actions { display: flex; flex-direction: column; gap: 10px; }
+        .pay-btn { background: linear-gradient(135deg, #FFD700, #F39C12); color: #fff; font-weight: bold; border: none; padding: 15px; border-radius: 12px; font-size: 16px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3); }
+        .pay-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(243, 156, 18, 0.4); }
+        .cancel-btn { background: transparent; color: #888; border: none; padding: 10px; font-size: 14px; cursor: pointer; }
+        .cancel-btn:hover { color: #555; }
+        .method-btn { background: #f0f0f0; border: 1px solid #ddd; border-radius: 20px; padding: 10px 18px; font-size: 14px; cursor: pointer; white-space: nowrap; transition: 0.2s; color: #555; font-weight: bold; }
+        .method-btn.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+        .method-btn:hover { filter: brightness(0.95); }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        
+        <!-- HOME TAB (Matching) -->
+        <div id="tab-home" class="tab-content active">
+            <div class="logo-section" style="margin-bottom: 20px;">
+                <h1 data-i18n="match_title" style="font-size: 26px;">매칭 친구 찾기 🔍</h1>
+                <p data-i18n="match_desc">취향과 언어가 꼭 맞는 하루 친구를 만나보세요.</p>
+            </div>
+            
+            <div class="match-card" id="matchCard">
+                <div class="match-badge"><span id="matchScore">98%</span> <span data-i18n="match_badge">Match</span></div>
+                <div class="avatar" id="matchAvatar">👩‍🎓</div>
+                <div class="match-name"><span id="matchName">민지 (Minji)</span> <span class="safe-badge">🛡️ 인증됨</span></div>
+                <div class="match-rating">⭐️ 4.9 (후기 <span id="matchReviews">24</span>개)</div>
+                <div class="match-role" id="matchRole" style="margin-bottom: 5px;">한국어 통역 가능 유학생</div>
+                <div class="match-location" style="font-size: 13px; color: #3498db; font-weight: bold; margin-bottom: 20px;">
+                    📍 내 위치에서 <span id="matchDistance">1.2km</span>
+                </div>
+                
+                <div class="match-section-title" data-i18n="match_section_tastes">통하는 취향 💖</div>
+                <div class="profile-tags" id="matchInterests"></div>
+
+                <div class="match-section-title" data-i18n="match_section_langs">소통 가능한 언어 🗣️</div>
+                <div class="profile-tags" id="matchLangs"></div>
+
+                <div class="match-section-title" data-i18n="match_section_reviews" style="margin-top: 15px;">최근 후기 📝</div>
+                <div id="matchReviewsList" class="reviews-container"></div>
+
+                <div class="action-buttons">
+                    <button class="skip-btn" onclick="nextProfile()" data-i18n="btn_next">다음 🔄</button>
+                    <button class="chat-btn" onclick="openChat()" data-i18n="btn_chat">메시지 💬</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOARD TAB (Lounge) -->
+        <div id="tab-board" class="tab-content">
+            <div class="logo-section" style="margin-bottom: 20px;">
+                <h1 style="font-size: 26px;" id="boardTitle">매칭 라운지 📢</h1>
+                <p id="boardDesc">일정을 공유하고 직접 친구를 찾아보세요.</p>
+            </div>
+
+            <!-- Post Input Area -->
+            <div class="post-input-container" style="background: rgba(255, 255, 255, 0.9); border-radius: 15px; padding: 15px; margin-bottom: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: left;">
+                <textarea id="postInput" placeholder="오늘 홍대입구역 근처에서 밥 먹을 친구 찾아요!" style="width: 100%; height: 80px; border: 1px solid #ddd; border-radius: 10px; padding: 10px; font-family: inherit; font-size: 14px; resize: none; margin-bottom: 10px; box-sizing: border-box;"></textarea>
+                <button onclick="addPost()" style="background: var(--primary-color); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-weight: bold; cursor: pointer; float: right; transition: 0.3s; font-size: 13px;">게시하기 ✏️</button>
+                <div style="clear: both;"></div>
+            </div>
+
+            <!-- Post List -->
+            <div id="postList">
+                <div class="post-card" style="background: white; border-radius: 15px; padding: 20px; margin-bottom: 15px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-left: 4px solid var(--primary-color);">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <div style="font-size: 24px; background: #ffe3e3; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px;" id="dummyPostAvatar">👱‍♂️</div>
+                        <div>
+                            <div style="font-weight: bold; font-size: 14px;" id="dummyPostName">Alex (알렉스)</div>
+                            <div style="font-size: 11px; color: #888;" id="dummyPostRole">관광객 • 10분 전</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 14px; color: #444; line-height: 1.5; margin-bottom: 15px;" id="dummyPostContent">
+                        이번 주 토요일에 경복궁 한복 체험 같이 하실 분 있나요? 사진도 서로 찍어주면 좋을 것 같아요! 📸🇰🇷
+                    </div>
+                    <button id="dummyPostBtn" style="background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); padding: 6px 15px; border-radius: 15px; font-size: 12px; font-weight: bold; cursor: pointer;" onclick="resumeChat('Alex', '👱‍♂️')">메시지 보내기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT TAB (Message List) -->
+        <div id="tab-chat" class="tab-content">
+            <div class="logo-section" style="margin-bottom: 20px;">
+                <h1 data-i18n="chat_list_title" style="font-size: 26px;">채팅 목록 💬</h1>
+                <p data-i18n="chat_list_desc">매칭된 친구들과 나눈 대화입니다.</p>
+            </div>
+
+            <!-- Chat Dummy List -->
+            <div class="chat-list-item" onclick="resumeChat('Alex (알렉스)', '👱‍♂️')">
+                <div class="chat-list-avatar">👱‍♂️</div>
+                <div class="chat-list-info">
+                    <div class="chat-list-name">Alex (알렉스)</div>
+                    <div class="chat-list-msg">오, 저도 그거 진짜 좋아해요! 😆</div>
+                </div>
+                <div class="chat-list-time">1m</div>
+            </div>
+
+            <div class="chat-list-item" onclick="resumeChat('Yui (유이)', '👩🏻')">
+                <div class="chat-list-avatar">👩🏻</div>
+                <div class="chat-list-info">
+                    <div class="chat-list-name">Yui (유이)</div>
+                    <div class="chat-list-msg">홍대 카페거리 괜찮은 곳 아시나요?</div>
+                </div>
+                <div class="chat-list-time">1d</div>
+            </div>
+        </div>
+
+        <!-- PROFILE TAB (Settings) -->
+        <div id="tab-profile" class="tab-content">
+            <div class="logo-section" style="margin-bottom: 20px;">
+                <h1 data-i18n="profile_title" style="font-size: 26px;">내 프로필 설정 ⚙️</h1>
+                <p data-i18n="profile_desc">내 정보를 확인하고 관리하세요.</p>
+            </div>
+
+            <div class="my-profile-card">
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="profile_name_label">이름 (Name)</div>
+                    <div class="profile-value" id="myName">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="profile_role_label">역할 (Role)</div>
+                    <div class="profile-value" id="myRole">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="profile_email_label">이메일 (Email)</div>
+                    <div class="profile-value" id="myEmail">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="gender_label">성별 (Gender)</div>
+                    <div class="profile-value" id="myGender">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="nationality_label">국적 (Nationality)</div>
+                    <div class="profile-value" id="myNationality">-</div>
+                </div>
+                <div class="profile-item" id="topik-container" style="display: none;">
+                    <div class="profile-label" data-i18n="topik_label">한국어 능력 (TOPIK)</div>
+                    <div class="profile-value" id="myTopik">-</div>
+                </div>
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="languages_label">언어 (Languages)</div>
+                    <div class="profile-tags" id="myLangsList" style="justify-content: flex-start;"></div>
+                </div>
+
+                <div class="profile-item">
+                    <div class="profile-label" data-i18n="profile_tags_title">선택한 취향 태그</div>
+                    <div class="profile-tags" id="myInterestsList" style="justify-content: flex-start;"></div>
+                    <button class="chat-btn" style="background: var(--bg-1); color: var(--primary-color); border: 1px solid var(--primary-color); padding: 8px; font-size: 13px; margin-top: 10px; width: 100%;" onclick="window.location.href='onboarding.html'" data-i18n="btn_edit_tastes">내 취향 다시 고르기 ✏️</button>
+                </div>
+                
+                <div class="profile-item" id="subscription-container" style="display: none; background: rgba(255, 107, 107, 0.05); padding: 15px; border-radius: 10px; border: 1px solid rgba(255,107,107,0.2);">
+                    <div class="profile-label" data-i18n="subscription_label" style="color: var(--primary-color);">이용 중인 플랜</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div class="profile-value" id="mySubscription" style="color: #333; font-weight: bold;">-</div>
+                        <button onclick="processRefund()" style="background: white; color: #e74c3c; border: 1px solid #e74c3c; padding: 6px 12px; border-radius: 15px; font-size: 12px; cursor: pointer; font-weight: bold; transition: 0.2s;" data-i18n="btn_refund">환불하기</button>
+                    </div>
+                </div>
+
+                <button class="logout-btn" onclick="logout()" data-i18n="btn_logout">로그아웃</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV BAR -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home', this)">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text" data-i18n="tab_home">홈</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('board', this)">
+                <span class="nav-icon">📢</span>
+                <span class="nav-text">라운지</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('chat', this)">
+                <span class="nav-icon">💬</span>
+                <span class="nav-text" data-i18n="tab_chat">채팅</span>
+            </div>
+            <div class="nav-item" onclick="switchTab('profile', this)">
+                <span class="nav-icon">👤</span>
+                <span class="nav-text" data-i18n="tab_profile">설정</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="language-selector" style="top: 10px; bottom: auto;">
+        <select id="lang-select">
+            <option value="ko">🇰🇷</option>
+            <option value="en">🇺🇸</option>
+            <option value="zh">🇨🇳</option>
+            <option value="ja">🇯🇵</option>
+            <option value="mn">🇲🇳</option>
+        </select>
+    </div>
+
+    <!-- Payment Modal (Revenue Model Showcase) -->
+    <div id="paymentModal" class="payment-modal">
+        <div class="payment-content" style="max-width: 550px;">
+            <div class="payment-header">
+                <h2>결제 플랜 선택 💳</h2>
+                <p>안전하고 즐거운 하루 친구 매칭을 위해 플랜을 선택해주세요.</p>
+            </div>
+            
+            <div class="pricing-cards" style="display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap;">
+                <!-- Initial Phase: Per Match -->
+                <div class="pricing-card" style="flex: 1; min-width: 200px; border: 2px solid #ddd; border-radius: 15px; padding: 20px; text-align: left; transition: 0.3s;">
+                    <div style="font-size: 12px; color: #888; font-weight: bold; margin-bottom: 5px;">[초기 단계 모델]</div>
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 18px;">1회 매칭 패스 🎫</h3>
+                    <div style="font-size: 28px; font-weight: 800; color: #333; margin-bottom: 15px;">$20.00 <span style="font-size: 13px; color: #888; font-weight: normal;">/ 1건</span></div>
+                    <ul style="font-size: 13px; color: #666; padding-left: 20px; margin-bottom: 20px; line-height: 1.6;">
+                        <li>매칭 수수료 (1건)</li>
+                        <li>선택한 친구와 대화 시작</li>
+                        <li>기본 채팅 및 번역 지원</li>
+                    </ul>
+                    <button class="pay-btn" onclick="openCheckout('basic')" style="width: 100%; padding: 12px; font-size: 14px; background: #fff; color: var(--text-main); border: 2px solid #ddd; box-shadow: none;">$20 결제하기</button>
+                </div>
+
+                <!-- Growth Phase: Subscription -->
+                <div class="pricing-card premium" style="flex: 1; min-width: 200px; border: 2px solid var(--primary-color); border-radius: 15px; padding: 20px; text-align: left; background: rgba(255, 107, 107, 0.05); position: relative; transition: 0.3s;">
+                    <div style="position: absolute; top: -12px; right: 15px; background: var(--primary-color); color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; box-shadow: 0 2px 5px rgba(255,107,107,0.3);">성장 단계 (추천!)</div>
+                    <div style="font-size: 12px; color: var(--primary-color); font-weight: bold; margin-bottom: 5px;">[프리미엄 구독 모델]</div>
+                    <h3 style="margin: 0 0 10px 0; color: #333; font-size: 18px;">무제한 프리미엄 💎</h3>
+                    <div style="font-size: 28px; font-weight: 800; color: #333; margin-bottom: 15px;">$49.00 <span style="font-size: 13px; color: #888; font-weight: normal;">/ 월</span></div>
+                    <ul style="font-size: 13px; color: #666; padding-left: 20px; margin-bottom: 20px; line-height: 1.6;">
+                        <li>무제한 매칭 및 대화</li>
+                        <li>취향 기반 심층 분석 추천</li>
+                        <li>프리미엄 AI 비서 및 고급 번역</li>
+                    </ul>
+                    <button class="pay-btn" onclick="openCheckout('premium')" style="width: 100%; padding: 12px; font-size: 14px;">$49 구독하기</button>
+                </div>
+            </div>
+
+            <div class="payment-actions">
+                <button class="cancel-btn" onclick="closePaymentModal()" style="width: 100%; text-align: center;">나중에 하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="payment-modal">
+        <div class="payment-content" style="max-width: 450px;">
+            <div class="payment-header">
+                <h2 data-i18n="payment_method_title">결제 수단 선택 💳</h2>
+                <p data-i18n="payment_method_desc">원하시는 결제 방식을 선택해주세요.</p>
+            </div>
+            
+            <div class="payment-methods" style="display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 10px;">
+                <button class="method-btn active" onclick="selectMethod(this, 'card')" data-i18n="card_payment">💳 카드 결제</button>
+                <button class="method-btn" onclick="selectMethod(this, 'paypal')">🅿️ PayPal</button>
+                <button class="method-btn" onclick="selectMethod(this, 'apple')">🍏 Apple Pay</button>
+                <button class="method-btn" onclick="selectMethod(this, 'wechat')">💬 WeChat</button>
+                <button class="method-btn" onclick="selectMethod(this, 'alipay')">💙 Alipay</button>
+            </div>
+
+            <!-- Card Input Form -->
+            <div id="cardInputForm" style="text-align: left; margin-bottom: 25px; background: #f9f9f9; padding: 20px; border-radius: 15px; border: 1px solid #eee;">
+                <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; color: #666; margin-bottom: 5px; font-weight: bold;" data-i18n="card_number">카드 번호</label>
+                    <input type="text" placeholder="0000 0000 0000 0000" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: monospace; font-size: 15px;">
+                </div>
+                <div style="display: flex; gap: 15px;">
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; color: #666; margin-bottom: 5px; font-weight: bold;" data-i18n="card_expiry">유효기간</label>
+                        <input type="text" placeholder="MM/YY" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: monospace; font-size: 15px;">
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="display: block; font-size: 13px; color: #666; margin-bottom: 5px; font-weight: bold;">CVC</label>
+                        <input type="text" placeholder="123" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 10px; box-sizing: border-box; font-family: monospace; font-size: 15px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other Methods Placeholder -->
+            <div id="otherMethodForm" style="display: none; padding: 30px 20px; background: #f9f9f9; border-radius: 15px; margin-bottom: 25px; border: 1px solid #eee;">
+                <div style="font-size: 40px; margin-bottom: 10px;" id="otherMethodIcon">📱</div>
+                <p style="color: #555; font-size: 14px; font-weight: 500;" data-i18n="other_method_desc">선택한 결제 앱으로 안전하게 연결하여 결제를 진행합니다.</p>
+            </div>
+
+            <div class="payment-actions">
+                <button class="pay-btn" id="finalPayBtn" onclick="processPayment()" style="width: 100%; padding: 15px; font-size: 16px;" data-i18n="btn_pay_proceed">결제 진행하기</button>
+                <button class="cancel-btn" onclick="closeCheckoutModal()" style="width: 100%; text-align: center;" data-i18n="btn_cancel">취소</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentProfileIndex = 0;
+        let matchProfiles = [];
+        let userInterests = [];
+        let userLangs = [];
+
+        const studentProfiles = [
+            { avatar: 'images/alex.png', name: 'Alex', roleKey: 'role_tourist_match', match: '98%', rating: '4.9', reviews: 24, distance: '1.2km',
+              recentReviews: [
+                  { author: 'Sophie (소피)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'Alex was really kind and eager to learn about Korean culture! Highly recommend.' },
+                  { author: 'Mark (마크)', rating: '⭐️⭐️⭐️⭐️', text: 'Great conversation, very open-minded.' },
+                  { author: 'Hannah (한나)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'He is the best! We had dinner at Hongdae and talked a lot.' }
+              ] 
+            },
+            { avatar: 'images/emma.png', name: 'Emma', roleKey: 'role_tourist_desc2', match: '92%', rating: '4.7', reviews: 15, distance: '3.5km',
+              recentReviews: [
+                  { author: 'James (제임스)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'We had a great time visiting local cafes.' },
+                  { author: 'Emily (에밀리)', rating: '⭐️⭐️⭐️⭐️', text: 'She loves K-Pop so we went to Hongdae. Fun day!' }
+              ]
+            },
+            { avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200&h=200', name: 'Raj', roleKey: 'role_tourist_match', match: '88%', rating: '5.0', reviews: 42, distance: '800m',
+              recentReviews: [
+                  { author: 'Chris (크리스)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'Raj is amazing. We cooked together and it was fun.' }
+              ]
+            },
+            { avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200&h=200', name: 'Yui', roleKey: 'role_tourist_desc2', match: '85%', rating: '4.6', reviews: 8, distance: '5.1km',
+              recentReviews: [
+                  { author: 'Bella (벨라)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'Very polite and friendly. Had a good language exchange.' }
+              ]
+            }
+        ];
+
+        const touristProfiles = [
+            { avatar: 'images/jiwoo.png', name: 'Chloe', roleKey: 'role_student_match', match: '98%', rating: '4.9', reviews: 24, distance: '1.2km',
+              recentReviews: [
+                  { author: 'John (존)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'Chloe showed me the best hidden restaurants. She is the best guide!' },
+                  { author: 'Sarah (사라)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'My Korean improved so much just hanging out with her.' },
+                  { author: 'Tom (톰)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'Super friendly and helpful!' }
+              ]
+            },
+            { avatar: 'images/minho.png', name: 'Leo', roleKey: 'role_student_desc2', match: '95%', rating: '4.8', reviews: 31, distance: '2.0km',
+              recentReviews: [
+                  { author: 'David (데이비드)', rating: '⭐️⭐️⭐️⭐️', text: 'Cool guy. We played games at PC bang.' },
+                  { author: 'Lisa (리사)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'Very helpful with translations and navigating the subway.' }
+              ]
+            },
+            { avatar: 'images/sarah.png', name: 'Sarah', roleKey: 'role_student_match', match: '89%', rating: '5.0', reviews: 5, distance: '800m',
+              recentReviews: [
+                  { author: 'Mike (마이크)', rating: '⭐️⭐️⭐️⭐️⭐️', text: 'She is an amazing person. Very friendly!' }
+              ]
+            },
+            { avatar: 'images/ken.png', name: 'Ken', roleKey: 'role_student_desc2', match: '82%', rating: '4.5', reviews: 12, distance: '4.3km',
+              recentReviews: [
+                  { author: 'Anna (안나)', rating: '⭐️⭐️⭐️⭐️', text: 'Had a good time walking around the campus.' }
+              ]
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userName = localStorage.getItem('chingu_user_name') || 'GUEST';
+            const userRole = localStorage.getItem('chingu_user_role') || 'tourist';
+            
+            try { userLangs = JSON.parse(localStorage.getItem('chingu_user_langs') || '[]'); } catch(e){}
+            try { userInterests = JSON.parse(localStorage.getItem('chingu_user_interests') || '[]'); } catch(e){}
+
+            // Update My Profile Tab Info
+            document.getElementById('myName').innerText = userName;
+            document.getElementById('myRole').innerText = userRole === 'student' ? (localStorage.getItem('chingu_lang') === 'ko' ? '유학생' : 'Student') : (localStorage.getItem('chingu_lang') === 'ko' ? '관광객' : 'Tourist');
+            document.getElementById('myEmail').innerText = localStorage.getItem('chingu_user_email') || '-';
+            document.getElementById('myGender').innerText = localStorage.getItem('chingu_user_gender') || '-';
+            document.getElementById('myNationality').innerText = localStorage.getItem('chingu_user_nationality') || '-';
+            
+            if (userRole === 'student') {
+                document.getElementById('topik-container').style.display = 'block';
+                document.getElementById('myTopik').innerText = localStorage.getItem('chingu_user_topik') || '-';
+
+                // --- Student Perspective UI Updates ---
+                const homeTitle = document.querySelector('#tab-home .logo-section h1');
+                const homeDesc = document.querySelector('#tab-home .logo-section p');
+                if(homeTitle) { homeTitle.innerText = '나를 찾는 관광객 ✈️'; homeTitle.removeAttribute('data-i18n'); }
+                if(homeDesc) { homeDesc.innerText = '한국 문화를 체험하고 싶어하는 외국인 친구들의 매칭 요청입니다.'; homeDesc.removeAttribute('data-i18n'); }
+
+                const chatBtn = document.querySelector('.chat-btn');
+                const skipBtn = document.querySelector('.skip-btn');
+                if(chatBtn) { chatBtn.innerText = '수락 및 대화 💬'; chatBtn.removeAttribute('data-i18n'); }
+                if(skipBtn) { skipBtn.innerText = '거절 ❌'; skipBtn.removeAttribute('data-i18n'); }
+
+                const chatListTitle = document.querySelector('#tab-chat .logo-section h1');
+                const chatListDesc = document.querySelector('#tab-chat .logo-section p');
+                if(chatListTitle) { chatListTitle.innerText = '요청받은 대화 💬'; chatListTitle.removeAttribute('data-i18n'); }
+                if(chatListDesc) { chatListDesc.innerText = '수락한 관광객 친구들과의 대화 목록입니다.'; chatListDesc.removeAttribute('data-i18n'); }
+
+                // Board tab adjustments for student
+                document.getElementById('boardTitle').innerText = '관광객 요청 라운지 📢';
+                document.getElementById('boardDesc').innerText = '관광객이 올린 일정을 보고 먼저 제안해 보세요.';
+
+                // Show tourist images in dummy chat list for students
+                const chatListItems = document.querySelectorAll('.chat-list-item');
+                if (chatListItems.length >= 2) {
+                    chatListItems[0].innerHTML = `
+                        <div class="chat-list-avatar" style="overflow: hidden; font-size: initial; background: transparent;">
+                            <img src="images/alex.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        </div>
+                        <div class="chat-list-info">
+                            <div class="chat-list-name">Alex (알렉스)</div>
+                            <div class="chat-list-msg">오, 저도 그거 진짜 좋아해요! 😆</div>
+                        </div>
+                        <div class="chat-list-time">1m</div>
+                    `;
+                    chatListItems[0].setAttribute('onclick', "resumeChat('Alex (알렉스)', 'images/alex.png')");
+
+                    chatListItems[1].innerHTML = `
+                        <div class="chat-list-avatar" style="overflow: hidden; font-size: initial; background: transparent;">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200&h=200" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        </div>
+                        <div class="chat-list-info">
+                            <div class="chat-list-name">Yui (유이)</div>
+                            <div class="chat-list-msg">홍대 카페거리 괜찮은 곳 아시나요?</div>
+                        </div>
+                        <div class="chat-list-time">1d</div>
+                    `;
+                    chatListItems[1].setAttribute('onclick', "resumeChat('Yui (유이)', 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200&h=200')");
+                }
+
+                // Default board post from Alex
+                const postAvatarEl = document.getElementById('dummyPostAvatar');
+                if (postAvatarEl) {
+                    postAvatarEl.innerHTML = `<img src="images/alex.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                    postAvatarEl.style.fontSize = 'initial';
+                    postAvatarEl.style.background = 'transparent';
+                }
+                const dummyPostBtn = document.getElementById('dummyPostBtn');
+                if (dummyPostBtn) {
+                    dummyPostBtn.setAttribute('onclick', "resumeChat('Alex', 'images/alex.png')");
+                }
+
+            } else {
+                // --- Tourist Perspective UI Updates ---
+                // For tourists, show student names in dummy chat list
+                const chatListItems = document.querySelectorAll('.chat-list-item');
+                if (chatListItems.length >= 2) {
+                    chatListItems[0].innerHTML = `
+                        <div class="chat-list-avatar" style="overflow: hidden; font-size: initial; background: transparent;">
+                            <img src="images/jiwoo.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        </div>
+                        <div class="chat-list-info">
+                            <div class="chat-list-name">Chloe (클로이)</div>
+                            <div class="chat-list-msg">I know a great hidden restaurant! 😋</div>
+                        </div>
+                        <div class="chat-list-time">1m</div>
+                    `;
+                    chatListItems[0].setAttribute('onclick', "resumeChat('Chloe (클로이)', 'images/jiwoo.png')");
+
+                    chatListItems[1].innerHTML = `
+                        <div class="chat-list-avatar" style="overflow: hidden; font-size: initial; background: transparent;">
+                            <img src="images/minho.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                        </div>
+                        <div class="chat-list-info">
+                            <div class="chat-list-name">Leo (레오)</div>
+                            <div class="chat-list-msg">See you at Hongdae station exit 9!</div>
+                        </div>
+                        <div class="chat-list-time">1d</div>
+                    `;
+                    chatListItems[1].setAttribute('onclick', "resumeChat('Leo (레오)', 'images/minho.png')");
+                }
+
+                // Board tab adjustments for tourist
+                document.getElementById('boardTitle').innerText = '로컬 친구 찾기 라운지 📢';
+                document.getElementById('boardDesc').innerText = '유학생들이 올린 일정을 보고 함께할 친구를 구해보세요.';
+                
+                document.getElementById('dummyPostName').innerText = 'Chloe (클로이)';
+                document.getElementById('dummyPostRole').innerText = '유학생 (International Student) • 10분 전';
+                document.getElementById('dummyPostContent').innerText = '오늘 오후 3시에 명동 갈 건데 같이 갈 사람 있나요? 맛집 많이 알아요! 🍲';
+                document.getElementById('dummyPostBtn').setAttribute('onclick', "resumeChat('Chloe', 'images/jiwoo.png')");
+                const postAvatarEl = document.getElementById('dummyPostAvatar');
+                if (postAvatarEl) {
+                    postAvatarEl.innerHTML = `<img src="images/jiwoo.png" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                    postAvatarEl.style.fontSize = 'initial';
+                    postAvatarEl.style.background = 'transparent';
+                }
+            }
+
+            const myLangsList = document.getElementById('myLangsList');
+            userLangs.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'profile-tag';
+                span.innerText = tag;
+                myLangsList.appendChild(span);
+            });
+
+            const myInterestsList = document.getElementById('myInterestsList');
+            userInterests.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'profile-tag highlight';
+                span.innerText = tag;
+                myInterestsList.appendChild(span);
+            });
+
+            // Match Array Setup
+            if (userRole === 'student') {
+                matchProfiles = studentProfiles;
+            } else {
+                matchProfiles = touristProfiles;
+            }
+
+            renderProfile(currentProfileIndex);
+            updateSubscriptionUI();
+        });
+
+        function updateSubscriptionUI() {
+            if (localStorage.getItem('chingu_tourist_paid') === 'true') {
+                const planContainer = document.getElementById('subscription-container');
+                if (planContainer) {
+                    planContainer.style.display = 'block';
+                    const planType = localStorage.getItem('chingu_plan_type');
+                    document.getElementById('mySubscription').innerText = planType === 'premium' ? '무제한 프리미엄 💎' : '1회 매칭 패스 🎫';
+                }
+            } else {
+                const planContainer = document.getElementById('subscription-container');
+                if (planContainer) planContainer.style.display = 'none';
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // Matching Logic
+        function renderProfile(index) {
+            const profile = matchProfiles[index];
+            const card = document.getElementById('matchCard');
+            card.style.opacity = 0;
+            card.style.transform = 'scale(0.95)';
+            
+            const currentLang = localStorage.getItem('chingu_lang') || 'ko';
+            const t = translations[currentLang];
+
+            setTimeout(() => {
+                const avatarEl = document.getElementById('matchAvatar');
+                if (profile.avatar.includes('.') || profile.avatar.startsWith('http') || profile.avatar.startsWith('images/')) {
+                    avatarEl.innerHTML = `<img src="${profile.avatar}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">`;
+                    avatarEl.style.fontSize = 'initial';
+                    avatarEl.style.background = 'transparent';
+                } else {
+                    avatarEl.innerText = profile.avatar;
+                    avatarEl.style.fontSize = '50px';
+                    avatarEl.style.background = 'linear-gradient(135deg, #fff, #ffe3e3)';
+                }
+                document.getElementById('matchName').innerText = profile.name;
+                document.getElementById('matchRole').innerText = t[profile.roleKey] || profile.roleKey;
+                document.getElementById('matchScore').innerText = profile.match;
+                document.getElementById('matchReviews').innerText = profile.reviews;
+                document.getElementById('matchDistance').innerText = profile.distance;
+                document.querySelector('.match-rating').innerHTML = `⭐️ ${profile.rating} (후기 <span id="matchReviews">${profile.reviews}</span>개)`;
+
+                const matchInterestsEl = document.getElementById('matchInterests');
+                matchInterestsEl.innerHTML = '';
+                if (userInterests.length > 0) {
+                    const displayCount = Math.min(3, userInterests.length);
+                    for(let i=0; i<displayCount; i++) {
+                        const span = document.createElement('span');
+                        span.className = 'profile-tag highlight';
+                        span.innerText = userInterests[i % userInterests.length];
+                        matchInterestsEl.appendChild(span);
+                    }
+                } else {
+                    matchInterestsEl.innerHTML = '<span class="profile-tag highlight">K-Food</span>';
+                }
+
+                const matchLangsEl = document.getElementById('matchLangs');
+                matchLangsEl.innerHTML = '';
+                if (userLangs.length > 0) {
+                    const span = document.createElement('span');
+                    span.className = 'profile-tag highlight';
+                    span.innerText = userLangs[0]; 
+                    matchLangsEl.appendChild(span);
+                } else {
+                    matchLangsEl.innerHTML = '<span class="profile-tag highlight">English</span>';
+                }
+
+                const matchReviewsList = document.getElementById('matchReviewsList');
+                matchReviewsList.innerHTML = '';
+                matchReviewsList.style.maxHeight = '150px'; // Reset height
+                
+                if (profile.recentReviews && profile.recentReviews.length > 0) {
+                    const renderReviewHtml = (r) => `
+                        <div class="review-item">
+                            <div class="review-header">
+                                <span class="review-author">${r.author}</span>
+                                <span class="review-stars">${r.rating}</span>
+                            </div>
+                            <div class="review-text">"${r.text}"</div>
+                        </div>
+                    `;
+                    
+                    let html = renderReviewHtml(profile.recentReviews[0]);
+                    
+                    if (profile.recentReviews.length > 1) {
+                        let moreHtml = '<div class="more-reviews" style="display: none;">';
+                        for (let i = 1; i < profile.recentReviews.length; i++) {
+                            moreHtml += renderReviewHtml(profile.recentReviews[i]);
+                        }
+                        moreHtml += '</div>';
+                        html += moreHtml;
+                        html += `<div id="moreReviewsBtn" onclick="toggleReviews()" style="text-align: center; color: var(--primary-color); font-size: 13px; font-weight: bold; cursor: pointer; padding: 5px; margin-top: 5px;">더보기 (See more) ▾</div>`;
+                    }
+                    matchReviewsList.innerHTML = html;
+                } else {
+                    matchReviewsList.innerHTML = '<div class="review-text" style="padding: 10px;">아직 작성된 리뷰가 없습니다.</div>';
+                }
+
+                card.style.opacity = 1;
+                card.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        function toggleReviews() {
+            const moreReviews = document.querySelector('.more-reviews');
+            const btn = document.getElementById('moreReviewsBtn');
+            const container = document.getElementById('matchReviewsList');
+            if (moreReviews.style.display === 'none') {
+                moreReviews.style.display = 'block';
+                btn.innerText = '접기 (See less) ▴';
+                container.style.maxHeight = 'none';
+            } else {
+                moreReviews.style.display = 'none';
+                btn.innerText = '더보기 (See more) ▾';
+                container.style.maxHeight = '150px';
+            }
+        }
+
+        function nextProfile() {
+            currentProfileIndex++;
+            if (currentProfileIndex >= matchProfiles.length) currentProfileIndex = 0;
+            renderProfile(currentProfileIndex);
+        }
+
+        function openChat() {
+            const userRole = localStorage.getItem('chingu_user_role') || 'tourist';
+            const hasPaid = localStorage.getItem('chingu_tourist_paid') === 'true';
+
+            if (userRole === 'tourist' && !hasPaid) {
+                document.getElementById('paymentModal').style.display = 'flex';
+                return;
+            }
+
+            const profile = matchProfiles[currentProfileIndex];
+            localStorage.setItem('chingu_match_name', profile.name);
+            localStorage.setItem('chingu_match_avatar', profile.avatar);
+            window.location.href = 'chat.html';
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+
+        let selectedPlanType = 'basic';
+        let currentPaymentMethod = 'card';
+
+        function openCheckout(type) {
+            selectedPlanType = type;
+            document.getElementById('paymentModal').style.display = 'none';
+            document.getElementById('checkoutModal').style.display = 'flex';
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkoutModal').style.display = 'none';
+        }
+
+        function selectMethod(btn, method) {
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentPaymentMethod = method;
+
+            const iconMap = {
+                'paypal': '🅿️',
+                'apple': '🍏',
+                'wechat': '💬',
+                'alipay': '💙'
+            };
+
+            if (method === 'card') {
+                document.getElementById('cardInputForm').style.display = 'block';
+                document.getElementById('otherMethodForm').style.display = 'none';
+            } else {
+                document.getElementById('cardInputForm').style.display = 'none';
+                document.getElementById('otherMethodForm').style.display = 'block';
+                document.getElementById('otherMethodIcon').innerText = iconMap[method] || '📱';
+            }
+        }
+
+        function processPayment() {
+            const buttons = document.querySelectorAll('.pay-btn');
+            buttons.forEach(btn => { btn.style.opacity = '0.5'; btn.disabled = true; });
+            
+            const currentLang = localStorage.getItem('chingu_lang') || 'ko';
+            const t = translations[currentLang] || translations['en'];
+            
+            // For now use a simple mock message
+            const successMsg = selectedPlanType === 'basic' 
+                ? (t.payment_success || '1회 매칭 결제가 완료되었습니다!') 
+                : (t.payment_success_premium || '프리미엄 구독이 시작되었습니다!');
+            
+            setTimeout(() => {
+                alert(successMsg);
+                localStorage.setItem('chingu_tourist_paid', 'true');
+                localStorage.setItem('chingu_plan_type', selectedPlanType);
+                closeCheckoutModal();
+                updateSubscriptionUI();
+                
+                buttons.forEach(btn => { btn.style.opacity = '1'; btn.disabled = false; });
+                
+                if (window.pendingResumeChat) {
+                    localStorage.setItem('chingu_match_name', window.pendingResumeChat.name);
+                    localStorage.setItem('chingu_match_avatar', window.pendingResumeChat.avatar);
+                    window.pendingResumeChat = null;
+                    window.location.href = 'chat.html';
+                } else {
+                    const profile = matchProfiles[currentProfileIndex];
+                    localStorage.setItem('chingu_match_name', profile.name);
+                    localStorage.setItem('chingu_match_avatar', profile.avatar);
+                    window.location.href = 'chat.html';
+                }
+            }, 1500);
+        }
+
+        function processRefund() {
+            const currentLang = localStorage.getItem('chingu_lang') || 'ko';
+            const confirmMsg = currentLang === 'ko' ? '정말 환불하시겠습니까? 환불 시 프리미엄 혜택이 종료됩니다.' : 'Are you sure you want to refund? Premium benefits will end.';
+            const successMsg = currentLang === 'ko' ? '환불 처리가 완료되었습니다.' : 'Refund completed successfully.';
+
+            if(confirm(confirmMsg)) {
+                localStorage.removeItem('chingu_tourist_paid');
+                localStorage.removeItem('chingu_plan_type');
+                alert(successMsg);
+                updateSubscriptionUI();
+                // Optionally redirect to home tab to show it's reset
+                const homeNav = document.querySelector('.nav-item');
+                if (homeNav) switchTab('home', homeNav);
+            }
+        }
+
+        function resumeChat(name, avatar) {
+            const userRole = localStorage.getItem('chingu_user_role') || 'tourist';
+            const hasPaid = localStorage.getItem('chingu_tourist_paid') === 'true';
+
+            if (userRole === 'tourist' && !hasPaid) {
+                window.pendingResumeChat = { name, avatar };
+                document.getElementById('paymentModal').style.display = 'flex';
+                return;
+            }
+
+            localStorage.setItem('chingu_match_name', name);
+            localStorage.setItem('chingu_match_avatar', avatar);
+            window.location.href = 'chat.html';
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        function addPost() {
+            const input = document.getElementById('postInput');
+            if(!input.value.trim()) return alert('내용을 입력해주세요!');
+            
+            const list = document.getElementById('postList');
+            const newPost = document.createElement('div');
+            newPost.className = 'post-card';
+            newPost.style.cssText = 'background: white; border-radius: 15px; padding: 20px; margin-bottom: 15px; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border-left: 4px solid var(--primary-color); animation: fadeIn 0.3s;';
+            
+            const myName = localStorage.getItem('chingu_user_name') || '나';
+            const myRole = localStorage.getItem('chingu_user_role') === 'student' ? '유학생' : '관광객';
+            const myAvatar = localStorage.getItem('chingu_user_role') === 'student' ? '👨‍🎓' : '🧑‍🦱';
+
+            newPost.innerHTML = `
+                <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                    <div style="font-size: 24px; background: #ffe3e3; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px;">${myAvatar}</div>
+                    <div>
+                        <div style="font-weight: bold; font-size: 14px;">${myName} (나)</div>
+                        <div style="font-size: 11px; color: #888;">${myRole} • 방금 전</div>
+                    </div>
+                </div>
+                <div style="font-size: 14px; color: #444; line-height: 1.5; margin-bottom: 15px;">
+                    ${input.value.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            list.insertBefore(newPost, list.firstChild);
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
